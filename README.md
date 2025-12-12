@@ -1,90 +1,65 @@
-# Rapport de TP : Conteneurisation d'une Application Smart Home
+# Rapport de TP : Analyse de la Qualité Logicielle avec SonarQube
 
-## 1. Introduction
+Ce document présente le compte-rendu du travail pratique portant sur l'analyse statique de code et la qualité logicielle du projet **Smart House** en utilisant **SonarQube**.
 
-Ce document présente le compte-rendu du travail pratique (TP) portant sur la conteneurisation d'une application "Smart Home". Cette application est constituée d'une architecture micro-services incluant un backend développé avec le framework Spring Boot et un frontend réalisé avec Angular. L'objectif principal de ce travail est de mettre en œuvre les concepts de conteneurisation à l'aide de Docker et d'orchestration de conteneurs via Docker Compose.
+## 1. Objectif
 
-L'architecture technique du projet comprend :
-*   **Backend** : Service RESTful Java Spring Boot.
-*   **Frontend** : Interface utilisateur Angular.
-*   **Base de Données** : Système de gestion de base de données relationnelle MySQL.
-*   **Administration** : Interface PhpMyAdmin pour la gestion de la base de données.
+L'objectif de ce TP est de mettre en place un environnement d'analyse de code continu pour détecter les bugs, les vulnérabilités et les "code smells" (mauvaises pratiques) dans une application existante (Smart House), composée d'un backend Spring Boot et d'un frontend Angular.
 
-## 2. Prérequis Techniques
+## 2. Environnement et Outils
 
-La mise en œuvre de ce projet nécessite l'installation préalable des outils suivants sur l'environnement hôte :
-*   **Docker** : Plateforme de conteneurisation.
-*   **Docker Compose** : Outil de définition et d'exécution d'applications Docker multi-conteneurs.
+Les outils suivants ont été utilisés pour réaliser ce TP :
+*   **SonarQube Community Edition** (exécuté via Docker) : Serveur d'analyse de qualité.
+*   **SonarScanner** : Outil permettant de scanner le code source et d'envoyer les rapports au serveur SonarQube.
+*   **Docker** : Pour la conteneurisation du serveur SonarQube et de la base de données.
 
-## 3. Structure du Projet
+## 3. Configuration du Projet (`sonar-project.properties`)
 
-L'arborescence du projet est organisée de la manière suivante :
+La configuration de l'analyseur a été définie dans le fichier `sonar-project.properties` à la racine du projet :
 
-*   `Smart_Home_back/` : Ce répertoire contient le code source de l'application backend ainsi que le fichier `Dockerfile` nécessaire à la création de son image.
-*   `smartHome-front/` : Ce répertoire héberge le code source de l'application frontend et son fichier `Dockerfile` associé.
-*   `docker-compose.yml` : Fichier de configuration YAML situé à la racine, définissant les services, les réseaux et les volumes pour l'orchestration de l'ensemble de l'application.
-
-## 4. Procédure de Déploiement
-
-### 4.1. Récupération des sources
-Si les sources ne sont pas présentes localement, elles peuvent être obtenues via le gestionnaire de versions Git :
-```bash
-git clone https://github.com/lachgar/smarthouse.git
-cd smarthouse
+```properties
+sonar.projectKey=smart-house
+sonar.sources=.
+sonar.host.url=http://localhost:9000
+sonar.login=sqa_1422b68731c07a0849935dfc1f4651e2f55b67d1
+sonar.exclusions=**/*.java
 ```
 
-### 4.2. Construction des Images
-La commande suivante permet de construire les images Docker pour les services définis dans le fichier de configuration :
-```bash
-docker-compose build
-```
+*Note : Les fichiers Java ont été exclus de cette analyse spécifique (`sonar.exclusions=**/*.java`) pour se concentrer sur les autres aspects (Frontend/Web) ou pour des raisons de configuration spécifique au TP.*
 
-### 4.3. Démarrage des Services
-Pour instancier et démarrer les conteneurs, exécutez la commande :
-```bash
-docker-compose up -d
-```
-L'option `-d` (detached) permet l'exécution des conteneurs en arrière-plan.
+## 4. Résultats de l'Analyse
 
-### 4.4. Vérification
-L'état des conteneurs peut être vérifié à l'aide de :
-```bash
-docker-compose ps
-```
+### 4.1. Vue d'ensemble (Dashboard)
 
-## 5. Analyse de la Configuration de Conteneurisation
+L'analyse initiale du projet montre que la **Quality Gate** est **PASSED** (Validée).
 
-### 5.1. Backend (Spring Boot)
-Le fichier `Smart_Home_back/Dockerfile` utilise une stratégie de construction multi-étapes (Multi-Stage Build) pour optimiser la taille de l'image finale :
-*   **Étape de Compilation** : Utilisation d'une image Maven pour compiler le code source Java et produire l'arfact exécutable (JAR).
-*   **Étape d'Exécution** : Utilisation d'une image JRE (Java Runtime Environment) légère basée sur Alpine Linux pour exécuter l'application.
+![Tableau de bord SonarQube](screenshots/dashboard_sonar.png)
+*(Veuillez placer votre capture du dashboard général ici : status Passed, métriques principales)*
 
-### 5.2. Frontend (Angular)
-Le fichier `smartHome-front/Dockerfile` adopte également une approche multi-étapes :
-*   **Étape de Construction** : Utilisation d'une image Node.js pour installer les dépendances (npm install) et compiler l'application Angular (npm run build).
-*   **Étape de Diffusion** : Utilisation d'un serveur web Nginx (image Alpine) pour héberger les fichiers statiques générés.
+**Synthèse des métriques :**
+*   **Bugs** : 3 (Note C)
+*   **Vulnérabilités** : 0 (Note A)
+*   **Code Smells** : 3 (Note A)
+*   **Hotspots Reviewed** : 0.0% (Note E)
+*   **Couverture de code** : 0.0% (Non configurée pour ce run)
 
-### 5.3. Orchestration (Docker Compose)
-Le fichier `docker-compose.yml` orchestre quatre services interconnectés :
-*   **mysql** : Service de base de données, exposé sur le port 3306.
-*   **backend** : Service applicatif Spring Boot, exposé sur le port 8085. Il déclare une dépendance explicite (`depends_on`) envers le service `mysql`.
-*   **frontend** : Service web Angular, exposé sur le port 80 (HTTP standard). Il dépend du service `backend` pour son fonctionnement.
-*   **phpmyadmin** : Interface d'administration pour MySQL, accessible via le port 8081.
+### 4.2. Analyse détaillée des problèmes (Issues)
 
-## 6. Accès à l'Application
+En naviguant dans l'onglet "Issues", nous avons pu identifier des points d'amélioration spécifiques.
 
-Une fois l'infrastructure déployée, les différents composants sont accessibles via les adresses locales suivantes :
+![Détail des Issues SonarQube](screenshots/issues_sonar.png)
+*(Veuillez placer votre capture de la liste des issues ici)*
 
-*   **Interface Frontend** : http://localhost:80
-*   **API Backend** : http://localhost:8085
-*   **Interface d'Administration (PhpMyAdmin)** : http://localhost:8081
+#### Problèmes identifiés :
 
-## 7. Démonstration
+1.  **Code Smells (CSS)** :
+    *   **Problème** : *Unexpected empty source* dans `app.component.css`, `categories.component.css`, et `navbar.component.css`.
+    *   **Explication** : Des fichiers ou blocs CSS sont vides, ce qui alourdit inutilement le projet sans apporter de style. Il est recommandé de les supprimer ou de les remplir.
 
-Cette section est réservée à la présentation de captures d'écran validant le bon fonctionnement de l'application.
+2.  **Bugs (HTML/Accessibilité)** :
+    *   **Problème** : *Add either an 'id' or a 'scope' attribute to this <th> tag* dans `categories.component.html`.
+    *   **Explication** : Il s'agit d'un problème de conformité aux normes d'accessibilité (WCAG). Les balises d'en-tête de tableau `<th>` sans attribut `scope` ou `id` rendent la navigation difficile pour les lecteurs d'écran.
 
-### 7.1. Interface Utilisateur
-*(Insérer ici une capture d'écran montrant l'interface principale de l'application Angular chargée dans le navigateur)*
+## 5. Conclusion
 
-### 7.2. Base de Données
-*(Insérer ici une capture d'écran de l'interface PhpMyAdmin confirmant la création et la structure de la base de données)*
+Le projet *Smart House* respecte les critères de qualité de base définis dans la Quality Gate par défaut de SonarQube. Cependant, l'analyse a permis de mettre en lumière des dettes techniques mineures (fichiers CSS vides) et des problèmes d'accessibilité dans le code HTML. La correction de ces anomalies est rapide et permettrait d'améliorer la maintenabilité et l'accessibilité de l'application.
