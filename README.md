@@ -25,7 +25,6 @@ sonar.login=sqa_1422b68731c07a0849935dfc1f4651e2f55b67d1
 sonar.exclusions=**/*.java
 ```
 
-*Note : Les fichiers Java ont été exclus de cette analyse spécifique (`sonar.exclusions=**/*.java`) pour se concentrer sur les autres aspects (Frontend/Web) ou pour des raisons de configuration spécifique au TP.*
 
 ## 4. Résultats de l'Analyse
 
@@ -33,8 +32,8 @@ sonar.exclusions=**/*.java
 
 L'analyse initiale du projet montre que la **Quality Gate** est **PASSED** (Validée).
 
-![Tableau de bord SonarQube](screenshots/dashboard_sonar.png)
-*(Veuillez placer votre capture du dashboard général ici : status Passed, métriques principales)*
+<img width="1813" height="803" alt="image" src="https://github.com/user-attachments/assets/011fec9c-e649-4f20-a5db-7a9f631cd57c" />
+
 
 **Synthèse des métriques :**
 *   **Bugs** : 3 (Note C)
@@ -47,19 +46,5 @@ L'analyse initiale du projet montre que la **Quality Gate** est **PASSED** (Vali
 
 En naviguant dans l'onglet "Issues", nous avons pu identifier des points d'amélioration spécifiques.
 
-![Détail des Issues SonarQube](screenshots/issues_sonar.png)
-*(Veuillez placer votre capture de la liste des issues ici)*
+<img width="1814" height="756" alt="image" src="https://github.com/user-attachments/assets/f2c0620c-4162-4b7a-b4aa-8793787693ea" />
 
-#### Problèmes identifiés :
-
-1.  **Code Smells (CSS)** :
-    *   **Problème** : *Unexpected empty source* dans `app.component.css`, `categories.component.css`, et `navbar.component.css`.
-    *   **Explication** : Des fichiers ou blocs CSS sont vides, ce qui alourdit inutilement le projet sans apporter de style. Il est recommandé de les supprimer ou de les remplir.
-
-2.  **Bugs (HTML/Accessibilité)** :
-    *   **Problème** : *Add either an 'id' or a 'scope' attribute to this <th> tag* dans `categories.component.html`.
-    *   **Explication** : Il s'agit d'un problème de conformité aux normes d'accessibilité (WCAG). Les balises d'en-tête de tableau `<th>` sans attribut `scope` ou `id` rendent la navigation difficile pour les lecteurs d'écran.
-
-## 5. Conclusion
-
-Le projet *Smart House* respecte les critères de qualité de base définis dans la Quality Gate par défaut de SonarQube. Cependant, l'analyse a permis de mettre en lumière des dettes techniques mineures (fichiers CSS vides) et des problèmes d'accessibilité dans le code HTML. La correction de ces anomalies est rapide et permettrait d'améliorer la maintenabilité et l'accessibilité de l'application.
